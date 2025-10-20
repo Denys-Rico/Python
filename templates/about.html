@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Gardening Paradise</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% include 'navbar.html' ignore missing %}
+    <nav>
+        <div class="logo">🌿Richness Garden</div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/about" class="active">About Us</a></li>
+            <li><a href="/tips">Gardening Tips</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section class="content">
+        <h2>About Us</h2>
+        <p>--- Placeholder ---</p>
+    </section>
+
+</body>
+</html>
