@@ -1,0 +1,36 @@
+<!-- templates/tip_edit.html -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Edit Tip</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  {% include 'navbar.html' %}
+  <div class="container">
+    <h2 class="mt-3">Edit Tip</h2>
+    <form method="POST" enctype="multipart/form-data">
+      <div class="mb-3">
+        <label>Title</label>
+        <input name="title" class="form-control" value="{{ tip.title }}" required>
+      </div>
+      <div class="mb-3">
+        <label>Content</label>
+        <textarea name="content" class="form-control" rows="6" required>{{ tip.content }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label>Image (replace)</label>
+        <input type="file" name="image" class="form-control">
+        {% if tip.image %}
+          <div class="mt-2">
+            Current image: <img src="{{ url_for('uploaded_file', filename=tip.image) }}" style="height:80px;object-fit:cover">
+          </div>
+        {% endif %}
+      </div>
+      <button class="btn btn-primary">Save</button>
+      <a href="{{ url_for('admin_tips') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,28 +1,59 @@
-<!DOCTYPE html>
-<html lang="en">
+<!-- templates/tips.html -->
+<!doctype html>
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gardening Tips - Gardening Paradise</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta charset="utf-8">
+  <title>Gardening Tips</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>.card-img-top{height:180px;object-fit:cover}</style>
 </head>
 <body>
-    <nav>
-        <div class="logo">🌿Richness Garden</div>
-        <ul class="nav-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/about">About Us</a></li>
-            <li><a href="/tips" class="active">Gardening Tips</a></li>
-            <li><a href="/contact">Contact</a></li>
-        </ul>
-    </nav>
+  {% include 'navbar.html' %}
+  <div class="container">
+    <h2 class="mb-3">Gardening Tips</h2>
 
-    <section class="content">
-        <h2>Gardening Tips 🌱</h2>
-        <ul>
-            <li>--- Placeholder ---</li>
-        </ul>
-    </section>
+    <div class="row g-3">
+      {% for tip in tips %}
+        <div class="col-md-4">
+          <div class="card">
+            {% if tip.image %}
+              <img src="{{ url_for('uploaded_file', filename=tip.image) }}" class="card-img-top clickable-img" data-src="{{ url_for('uploaded_file', filename=tip.image) }}">
+            {% endif %}
+            <div class="card-body">
+              <h5>{{ tip.title }}</h5>
+              <p>{{ tip.content[:120] }}{% if tip.content|length > 120 %}...{% endif %}</p>
+              <a href="{{ url_for('tip_details', tip_id=tip.id) }}" class="btn btn-sm btn-primary">Read</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.querySelectorAll('.clickable-img').forEach(img=>{
+    img.style.cursor = 'pointer';
+    img.addEventListener('click', ()=> {
+      const src = img.dataset.src;
+      const modalHtml = `
+        <div class="modal fade" id="imgModal" tabindex="-1">
+          <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+              <div class="modal-body p-0">
+                <img src="${src}" class="img-fluid w-100">
+              </div>
+            </div>
+          </div>
+        </div>`;
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
+      var m = new bootstrap.Modal(document.getElementById('imgModal'));
+      m.show();
+      document.getElementById('imgModal').addEventListener('hidden.bs.modal', function () {
+        document.getElementById('imgModal').remove();
+      });
+    });
+  });
+</script>
 </body>
 </html>

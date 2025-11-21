@@ -1,39 +1,136 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Richness Garden</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home - Richness Garden</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+.card-img-top { height:180px; object-fit:cover; cursor:pointer; }
+.card { border-radius:15px; transition: transform 0.2s; }
+.card:hover { transform:translateY(-5px); }
+.comment-list { max-height:120px; overflow-y:auto; margin-bottom:0.5rem; }
+.comment-box { font-size:0.9rem; margin-bottom:0.3rem; }
+</style>
 </head>
 <body>
-    <nav>
-        <div class="logo">🌿 Richness Garden</div>
-        <ul class="nav-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/about">About Us</a></li>
-            <li><a href="/tips">Gardening Tips</a></li>
-            <li><a href="/contact">Contact</a></li>
-            <li><a href="{{ url_for('logout') }}" class="logout-btn">Logout</a></li>
-        </ul>
-    </nav>
 
-    <header>
-        <h1>Welcome to Richness Garden</h1>
-        <p>Set out a discovery by helping nature grows economically!</p>
-    </header>
+{% include 'navbar.html' %}
 
-    <main>
-        <section class="gallery">
-            {% for item in items %}
-            <div class="card">
-                <img src="{{ item.images }}" alt="{{ item.name }}">
-                <h3>{{ item.name }}</h3>
-                <p>{{ item.type }}</p>
+<div class="container mt-4">
+    <h2>Latest Community Uploads 🌱</h2>
+    <div class="row g-3 mt-2">
+
+        {% if uploads %}
+            {% for u in uploads %}
+            <div class="col-md-3">
+                <div class="card">
+                    <img src="{{ url_for('uploaded_file', filename=u.image) }}"
+                         class="card-img-top clickable-img" data-src="{{ url_for('uploaded_file', filename=u.image) }}">
+
+                    <div class="card-body">
+                        <p class="mb-1">{{ u.description }}</p>
+                        <small class="text-muted">By {{ u.username }} • {{ u.timestamp }}</small>
+
+                        <div class="mt-2 d-flex justify-content-between align-items-center">
+                            <button type="button" class="btn btn-sm btn-success favorite-btn" data-id="{{ u.id }}">
+                                {% if user_fav.get(u.id) %}❤️{% else %}🤍{% endif %}
+                                <span class="fav-count">{{ u.fav_count }}</span>
+                            </button>
+                        </div>
+
+                        <!-- Comments list (single loop only) -->
+                        <hr>
+                        <h6>Comments:</h6>
+                        {% if u.comments %}
+                          <div class="comment-list">
+                            {% for c in u.comments %}
+                              <div class="comment-box">
+                                <strong>{{ c.username }}</strong>: {{ c.comment }} <br>
+                                <small class="text-muted">{{ c.timestamp }}</small>
+                              </div>
+                            {% endfor %}
+                          </div>
+                        {% else %}
+                          <p class="text-muted">No comments yet.</p>
+                        {% endif %}
+
+                        <!-- Add comment form -->
+                        {% if session.get('user') %}
+                        <form method="POST" action="{{ url_for('add_upload_comment', upload_id=u.id) }}" class="mt-2">
+                          <div class="input-group">
+                            <input type="text" name="comment" class="form-control" placeholder="Add a comment..." required>
+                            <button class="btn btn-primary" type="submit">Post</button>
+                          </div>
+                        </form>
+                        {% else %}
+                        <p class="text-muted mt-2">Log in to comment.</p>
+                        {% endif %}
+
+                        <!-- Delete button for Admin or uploader -->
+                        {% if session.get('role') == 'Admin' or session.get('user') == u.username %}
+                        <form method="POST" action="{{ url_for('delete_upload', upload_id=u.id) }}"
+                              onsubmit="return confirm('Are you sure you want to delete this upload?');" class="mt-1">
+                            <button type="submit" class="btn btn-sm btn-danger w-100">Delete</button>
+                        </form>
+                        {% endif %}
+
+                    </div>
+                </div>
             </div>
             {% endfor %}
-        </section>
-    </main>
+        {% else %}
+            <p>No uploads yet.</p>
+        {% endif %}
+
+    </div>
+</div>
+
+<footer class="mt-5 py-4 text-center bg-light">
+    <div class="container">
+        <p class="mb-1">© 2025 Richness Garden</p>
+        <p class="mb-0">All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Image modal
+document.querySelectorAll('.clickable-img').forEach(img=>{
+    img.addEventListener('click',()=>{
+        const src=img.dataset.src;
+        const modalHtml=`<div class="modal fade" id="imgModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-body p-0">
+                        <img src="${src}" class="img-fluid w-100">
+                    </div>
+                </div>
+            </div>
+        </div>`;
+        document.body.insertAdjacentHTML('beforeend',modalHtml);
+        const m=new bootstrap.Modal(document.getElementById('imgModal'));
+        m.show();
+        document.getElementById('imgModal').addEventListener('hidden.bs.modal',()=>document.getElementById('imgModal').remove());
+    });
+});
+
+// AJAX Favorite Toggle
+document.querySelectorAll('.favorite-btn').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+        const id = btn.dataset.id;
+        const resp = await fetch(`/favorite/${id}`, {method:'POST'});
+        if(resp.ok){
+            let heart = btn.innerHTML.includes('❤️') ? '🤍' : '❤️';
+            let count = parseInt(btn.querySelector('.fav-count').innerText);
+            count = heart==='❤️'? count+1 : count-1;
+            btn.innerHTML = `${heart} <span class="fav-count">${count}</span>`;
+        }
+    });
+});
+</script>
 
 </body>
 </html>

@@ -3,25 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us - Gardening Paradise</title>
+    <title>About Us - Richness Garden</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Bootstrap CSS (if not already included in style.css) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-    {% include 'navbar.html' ignore missing %}
-    <nav>
-        <div class="logo">🌿Richness Garden</div>
-        <ul class="nav-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/about" class="active">About Us</a></li>
-            <li><a href="/tips">Gardening Tips</a></li>
-            <li><a href="/contact">Contact</a></li>
-        </ul>
-    </nav>
 
-    <section class="content">
-        <h2>About Us</h2>
-        <p>--- Placeholder ---</p>
-    </section>
+    <!-- Include the reusable navbar -->
+    {% include 'navbar.html' %}
 
+    <div class="container mt-4">
+        <section class="content">
+            <h2>About Us</h2>
+            <p>Welcome to Richness Garden! 🌿<br>
+               We provide gardening tips, a place to share your progress photos, and a community for all gardeners—big and small. Whether you're a beginner or an experienced gardener, our site helps you grow your passion.</p>
+
+            <p>Our goal is to make gardening fun, easy, and accessible for everyone. Explore tips, share your uploads, and enjoy connecting with fellow gardening enthusiasts!</p>
+        </section>
+    </div>
+
+    <!-- Optional: Bootstrap JS for navbar toggler -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

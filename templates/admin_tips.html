@@ -1,0 +1,42 @@
+<!-- templates/admin_tips.html -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin - Tips</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>.card-img-top{height:120px;object-fit:cover}</style>
+</head>
+<body>
+  {% include 'navbar.html' %}
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <h2>Manage Tips</h2>
+      <a class="btn btn-success" href="{{ url_for('add_tip') }}">+ Add Tip</a>
+    </div>
+
+    <div class="row g-3 mt-2">
+      {% for tip in tips %}
+        <div class="col-md-4">
+          <div class="card">
+            {% if tip.image %}
+              <img src="{{ url_for('uploaded_file', filename=tip.image) }}" class="card-img-top">
+            {% endif %}
+            <div class="card-body">
+              <h5>{{ tip.title }}</h5>
+              <p>{{ tip.content[:120] }}{% if tip.content|length > 120 %}...{% endif %}</p>
+              <a class="btn btn-sm btn-primary" href="{{ url_for('tip_details', tip_id=tip.id) }}">View</a>
+              <a class="btn btn-sm btn-warning" href="{{ url_for('edit_tip', tip_id=tip.id) }}">Edit</a>
+              <form method="POST" action="{{ url_for('delete_tip', tip_id=tip.id) }}" style="display:inline;">
+                <button class="btn btn-sm btn-danger" onclick="return confirm('Delete this tip?')">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <p>No tips yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>
